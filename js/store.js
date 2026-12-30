@@ -162,23 +162,39 @@ class Store {
     this.changed('meta');
   }
 
-  setBars(bars) {
+  /**
+   * Sets the loop length. Growing the loop repeats what is already there into the new bars,
+   * unless they hold notes. Pass what an earlier call returned to replace that change instead
+   * of adding to it: trying several lengths in a row then leaves what one jump would have.
+   */
+  setBars(bars, replacing = null) {
     const s = this.session;
+    if (replacing) {
+      for (const t of s.tracks) {
+        if (t.notes.some(n => replacing.added.has(n))) t.notes = t.notes.filter(n => !replacing.added.has(n));
+      }
+      s.bars = replacing.from;
+    }
+    const change = { from: s.bars, added: new Set() };
     const from = s.bars * STEPS_PER_BAR;
     const to = bars * STEPS_PER_BAR;
-    // Growing the loop repeats what is already there into the new bars, unless they hold notes.
     if (to > from) {
       for (const t of s.tracks) {
         if (t.type === 'audio' || t.notes.some(n => n.s >= from && n.s < to)) continue;
         const base = t.notes.filter(n => n.s < from);
         for (let off = from; off < to; off += from) {
-          for (const n of base) t.notes.push({ ...n, s: n.s + off });
+          for (const n of base) {
+            const copy = { ...n, s: n.s + off };
+            t.notes.push(copy);
+            change.added.add(copy);
+          }
         }
       }
     }
     s.bars = bars;
     this.changed('meta');
     this.changed('tracks');
+    return change;
   }
 
   setMetronome(on) {

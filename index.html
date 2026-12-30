@@ -29,7 +29,7 @@
     <div class="transport">
       <button class="tbtn play" id="play" aria-label="Play"></button>
       <button class="tbtn rec" id="rec" aria-label="Record" hidden><i></i></button>
-      <button class="chip" id="tempo" aria-label="Tempo and loop length">
+      <button class="chip" id="tempo" aria-label="Tempo and loop length" title="Drag up or down to change, click for more">
         <b id="bpm">100</b><span>BPM</span><i></i><b id="bars">2</b><span id="bars-unit">bars</span>
       </button>
       <span class="grow"></span>
@@ -51,6 +51,7 @@
   </div>
 
   <div id="countin" hidden></div>
+  <div id="hud" hidden><b></b><span></span></div>
   <div id="sheets"></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <input type="file" id="file-audio" accept="audio/*" hidden>

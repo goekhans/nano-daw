@@ -32,6 +32,8 @@ microphone recording and offline use both require.
 ## How it works
 
 - **Loop**: a tempo (40–240 BPM) and a length of 1, 2, 4 or 8 bars of 4/4, on a 16th-note grid.
+  Drag up or down on the tempo or the bar count in the header to change it (sideways works
+  too, for when there is no room above); tap it for tap tempo and the other settings.
 - **Instruments** are synthesized in the browser (`js/synth.js`), so nothing is downloaded.
 - **Audio tracks** record one pass of the loop from the microphone after a one-bar count-in.
   Use *Earlier / Later* on a take to correct device latency; the correction is remembered for

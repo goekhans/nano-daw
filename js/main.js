@@ -295,11 +295,12 @@ function tempoSheet() {
     if (taps.length >= 2) set(60000 / ((now - taps[0]) / (taps.length - 1)));
   };
 
+  let resize = null; // trying several lengths in this sheet counts as one change
   const bars = h('div', { class: 'seg full', role: 'group', 'aria-label': 'Loop length in bars' },
     BAR_CHOICES.map(n => h('button', {
       'aria-pressed': String(n === store.session.bars),
       onclick: e => {
-        store.setBars(n);
+        resize = store.setBars(n, resize);
         for (const b of bars.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
       },
     }, String(n))));
@@ -348,6 +349,77 @@ function trackSheet() {
   const sheet = openSheet({ title: t.name, body: h('div', { class: 'menu' }, items) });
 }
 
+/**
+ * The tempo chip in the header. A tap opens the tempo sheet; dragging on the BPM or on the bar
+ * count changes it on the spot. Up is more. The chip sits at the top of the screen, where a
+ * finger soon runs out of room, so a drag that starts sideways works too: right is more.
+ */
+function tempoChip() {
+  const chip = $('#tempo');
+  const hud = $('#hud');
+  const BPM_PX = 3; // travel per BPM
+  const BAR_PX = 24; // travel per step through 1, 2, 4, 8 bars
+  let active = false;
+  let dragged = false;
+
+  chip.addEventListener('pointerdown', e => {
+    if (active || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    active = true;
+    dragged = false;
+    const mouse = e.pointerType === 'mouse';
+    const slack = mouse ? 4 : 10; // travel that still counts as a tap
+    const bars = e.clientX > chip.querySelector('i').getBoundingClientRect().left; // right of the divider
+    const from = bars ? BAR_CHOICES.indexOf(store.session.bars) : store.session.bpm;
+    const id = e.pointerId;
+    let sideways = false;
+    let resize = null; // the drag passes through other lengths on its way; only the last one counts
+    hud.classList.toggle('left', e.clientX > innerWidth / 2); // the top corner away from the hand
+    try { chip.setPointerCapture(id); } catch { /* not a live pointer */ }
+
+    const move = ev => {
+      if (ev.pointerId !== id) return;
+      const dx = ev.clientX - e.clientX;
+      const dy = e.clientY - ev.clientY;
+      if (!dragged) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < slack) return;
+        dragged = true;
+        sideways = Math.abs(dx) > Math.abs(dy);
+        chip.classList.add(bars ? 'drag-bars' : 'drag-bpm');
+      }
+      const d = sideways ? dx : dy;
+      const travel = Math.abs(d) <= slack ? 0 : d - Math.sign(d) * slack;
+      const s = store.session;
+      if (bars) {
+        const n = BAR_CHOICES[Math.min(BAR_CHOICES.length - 1, Math.max(0, from + Math.round(travel / BAR_PX)))];
+        if (n !== s.bars) resize = store.setBars(n, resize);
+      } else {
+        const bpm = Math.min(240, Math.max(40, from + Math.round(travel / BPM_PX)));
+        if (bpm !== s.bpm) store.setBpm(bpm);
+      }
+      if (!mouse) { // a finger hides the chip, so repeat the value out in the open
+        hud.firstChild.textContent = bars ? s.bars : s.bpm;
+        hud.lastChild.textContent = bars ? (s.bars === 1 ? 'bar' : 'bars') : 'BPM';
+        hud.hidden = false;
+      }
+    };
+    const end = ev => {
+      if (ev.pointerId !== id) return;
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', end);
+      removeEventListener('pointercancel', end);
+      chip.classList.remove('drag-bpm', 'drag-bars');
+      hud.hidden = true;
+      active = false;
+      if (dragged) setTimeout(() => { dragged = false; }, 100); // outlives the click that ends a drag
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', end);
+    addEventListener('pointercancel', end);
+  });
+
+  chip.addEventListener('click', () => { if (!dragged) tempoSheet(); });
+}
+
 // ------------------------------------------------------------------ wiring
 
 $('#nav').onclick = () => (openId ? show(null) : menuSheet());
@@ -355,7 +427,7 @@ $('#title').onclick = rename;
 $('#more').onclick = trackSheet;
 $('#play').onclick = () => engine.toggle();
 $('#rec').onclick = record;
-$('#tempo').onclick = tempoSheet;
+tempoChip();
 $('#metro').onclick = () => store.setMetronome(!store.session.metronome);
 $('#add').onclick = addSheet;
 $('#empty-kinds').append(...kindButtons(addTrack));

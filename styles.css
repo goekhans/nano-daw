@@ -87,6 +87,8 @@ svg { display: block; }
 .chip b { font-size: 16px; font-variant-numeric: tabular-nums; }
 .chip span { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
 .chip i { width: 1px; height: 16px; background: var(--line-strong); align-self: center; margin: 0 4px; }
+#tempo { touch-action: none; cursor: ns-resize; } /* drag up or down on either number to change it */
+#tempo.drag-bpm #bpm, #tempo.drag-bars #bars { color: var(--accent); }
 
 .pos { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 30px; text-align: right; }
 
@@ -311,6 +313,18 @@ kbd { padding: 2px 7px; border: 1px solid var(--line-strong); border-radius: 6px
   text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* The value being dragged in the header, repeated large because the finger covers the chip.
+   It sits in the top corner away from the chip, which a hand reaching for the chip leaves in view. */
+#hud {
+  position: fixed; top: calc(6px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); z-index: 45;
+  display: flex; align-items: baseline; gap: 6px; padding: 0 16px; height: 52px; line-height: 52px; border-radius: 16px;
+  background: var(--surface-3); border: 1px solid var(--line-strong); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+  pointer-events: none; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+#hud.left { right: auto; left: calc(8px + env(safe-area-inset-left, 0px)); }
+#hud b { font-size: 34px; font-weight: 750; color: var(--accent); }
+#hud span { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
 #countin {
   position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none;
