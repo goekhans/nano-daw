@@ -33,6 +33,8 @@ export const ICON = {
   plus: stroke('<path d="M12 5v14M5 12h14"/>'),
   trash: stroke('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'),
   undo: stroke('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+  redo: stroke('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),
+  kbd: stroke('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17.5 10h.01M8 14h8"/>'),
   edit: stroke('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>'),
   out: stroke('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
   in: stroke('<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>'),
@@ -188,6 +190,8 @@ export function drawClip(canvas, track, session, clips, color) {
   for (const n of notes) {
     const x = (n.s / total) * w;
     const y = ht - 3 - rowH - pad - ((n.p - lo) / span) * room;
+    g.globalAlpha = n.m ? 0.3 : 1;
     g.fillRect(x + 0.5, y, Math.max(2, (n.l / total) * w - 1), rowH);
   }
+  g.globalAlpha = 1;
 }

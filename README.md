@@ -2,8 +2,8 @@
 
 A pocket loop sketchpad for the browser. Up to 8 tracks play together in one loop; each track is
 either a recorded audio take or an instrument (drums, bass, guitar, keys) with a piano roll and
-live pads. No dependencies, no build step: about 115 KB of plain HTML, CSS and JavaScript
-(33 KB gzipped).
+live pads. No dependencies, no build step: about 150 KB of plain HTML, CSS and JavaScript
+(under 50 KB gzipped).
 
 ## Run it
 
@@ -36,6 +36,12 @@ microphone recording and offline use both require.
 - **Audio tracks** record one pass of the loop from the microphone after a one-bar count-in.
   Use *Earlier / Later* on a take to correct device latency; the correction is remembered for
   the next take.
+- **Piano roll**: tap or click empty space to add a note. Drag a note to move it and drag its
+  end to change its length; a touch screen shows one grip on the right end of the selected note.
+  With a mouse, drag across empty space to select several notes. The keyboard shortcuts follow
+  Ableton Live's note editor (copy, paste, duplicate, split, join, arrow keys and so on); press
+  `?` in the piano roll, or the keyboard button in its toolbar, for the full list. Paste and
+  split happen at the insert marker, which is set by clicking the bar ruler.
 - **Saving** is automatic, into the browser's IndexedDB on the device. *Back up this session*
   writes a single `.nanodaw` file that can be opened again on any device.
 - **Export for Ableton** makes a zip with a WAV per audio track, a MIDI file per instrument
@@ -48,10 +54,11 @@ microphone recording and offline use both require.
 | `index.html`, `styles.css` | The page and all styling |
 | `js/main.js` | App shell: transport, track list, menus |
 | `js/editor.js` | Piano roll, pads, keyboard, audio take panel |
+| `js/notes.js` | Note edits behind the piano roll: split, chop, join, duplicate, paste |
 | `js/engine.js` | Playback clock, mixer, recording |
 | `js/synth.js` | Drum, bass, guitar and keys sounds |
 | `js/recorder.js`, `js/rec-worklet.js` | Microphone capture |
-| `js/store.js`, `js/db.js` | Session model, autosave, undo, IndexedDB |
+| `js/store.js`, `js/db.js` | Session model, autosave, undo and redo, IndexedDB |
 | `js/exporter.js` | WAV, MIDI, zip and backup files |
 | `sw.js`, `manifest.json`, `icons/` | Offline support and home-screen install |
 

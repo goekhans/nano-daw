@@ -411,7 +411,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space') {
     e.preventDefault();
     if (!e.repeat) engine.toggle();
-  } else if (editor.key(e, true)) e.preventDefault();
+  } else if (editor.shortcut(e) || editor.key(e, true)) e.preventDefault();
 });
 document.addEventListener('keyup', e => { editor.key(e, false); });
 

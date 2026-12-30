@@ -45,7 +45,7 @@ export function midi(track, session) {
 
   const events = [];
   for (const n of track.notes) {
-    if (n.s >= total) continue;
+    if (n.s >= total || n.m) continue; // deactivated notes stay out of the file
     const vel = Math.max(1, Math.min(127, Math.round((n.v ?? 0.85) * 127)));
     events.push({ t: n.s * tick, on: 1, b: [0x90 | ch, n.p, vel] });
     events.push({ t: Math.min(n.s + n.l, total) * tick, on: 0, b: [0x80 | ch, n.p, 0] });

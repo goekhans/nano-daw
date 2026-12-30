@@ -179,7 +179,7 @@ class Engine {
         continue;
       }
       for (const n of tr.notes) {
-        if (n.s !== step) continue;
+        if (n.s !== step || n.m) continue;
         const hold = this.#holds.get(n);
         if (hold) {
           this.#holds.delete(n);
@@ -380,6 +380,7 @@ class Engine {
           note = { s: step, l: 1, p: pitch, v: vel };
           track.notes.push(note);
         }
+        delete note.m; // playing a deactivated note brings it back
         this.#holds.set(note, now + this.stepDur + 0.2);
         store.changed('notes', track);
       }
@@ -396,10 +397,10 @@ class Engine {
   }
 
   /** Short audition of one note (tapping in the piano roll). */
-  preview(track, pitch, steps = 2) {
+  preview(track, pitch, steps = 2, vel = 0.8) {
     const ctx = this.wake();
     const t = ctx.currentTime;
-    this.synth.play(track.type, this.out(track.id), pitch, t, Math.min(0.6, steps * this.stepDur), 0.8);
+    this.synth.play(track.type, this.out(track.id), pitch, t, Math.min(0.6, steps * this.stepDur), vel);
   }
 }
 

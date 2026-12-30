@@ -1,6 +1,6 @@
 // Offline support. The app is served from the cache straight away and refreshed in the
 // background, so a weak signal never holds it up. Bump VERSION when files are added or removed.
-const VERSION = 'nano-daw-1';
+const VERSION = 'nano-daw-2';
 const FILES = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ const FILES = [
   'js/recorder.js',
   'js/rec-worklet.js',
   'js/editor.js',
+  'js/notes.js',
   'js/exporter.js',
   'js/ui.js',
   'icons/icon.svg',

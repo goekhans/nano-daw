@@ -208,22 +208,57 @@ class Store {
     this.changed('tracks');
   }
 
-  // ---- undo (per track, kept for this visit only) ----
+  // ---- undo and redo (per track, kept for this visit only) ----
 
-  snapshot(track) {
-    const stack = this.#undo.get(track.id) || [];
-    stack.push(JSON.stringify({ notes: track.notes, audio: track.audio }));
-    if (stack.length > 40) stack.shift();
-    this.#undo.set(track.id, stack);
+  #history(track) {
+    if (!this.#undo.has(track.id)) this.#undo.set(track.id, { undo: [], redo: [], tag: null, at: 0 });
+    return this.#undo.get(track.id);
+  }
+
+  /** The part of a track that undo restores, as a string. */
+  state(track) {
+    return JSON.stringify({ notes: track.notes, audio: track.audio });
+  }
+
+  /**
+   * Remember the track as it is now, before changing it. Changes with the same `tag` made in
+   * quick succession (holding an arrow key) share one step. `state` is for a change that has
+   * already happened: pass what state() returned before it.
+   */
+  snapshot(track, { tag = null, state } = {}) {
+    const hist = this.#history(track);
+    const now = performance.now();
+    const repeat = tag && hist.tag === tag && now - hist.at < 800;
+    hist.tag = tag;
+    hist.at = now;
+    if (repeat) return;
+    hist.undo.push(state ?? this.state(track));
+    if (hist.undo.length > 60) hist.undo.shift();
+    hist.redo.length = 0;
   }
 
   canUndo(track) {
-    return !!this.#undo.get(track.id)?.length;
+    return !!this.#undo.get(track.id)?.undo.length;
+  }
+
+  canRedo(track) {
+    return !!this.#undo.get(track.id)?.redo.length;
   }
 
   undo(track) {
-    const snap = this.#undo.get(track.id)?.pop();
+    return this.#step(track, 'undo', 'redo');
+  }
+
+  redo(track) {
+    return this.#step(track, 'redo', 'undo');
+  }
+
+  #step(track, from, to) {
+    const hist = this.#history(track);
+    const snap = hist[from].pop();
     if (!snap) return false;
+    hist[to].push(this.state(track));
+    hist.tag = null;
     Object.assign(track, JSON.parse(snap));
     this.changed('tracks');
     this.changed('notes', track);
