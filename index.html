@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nano DAW</title>
+  <meta name="description" content="A pocket loop sketchpad: up to 8 tracks of audio, drums, bass, guitar and keys.">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nano DAW">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button class="ibtn" id="nav" aria-label="Sessions and export"></button>
+      <button class="title" id="title">
+        <span id="title-text"></span>
+        <small id="save"></small>
+      </button>
+      <button class="ibtn" id="more" aria-label="Track options" hidden></button>
+    </header>
+
+    <div class="transport">
+      <button class="tbtn play" id="play" aria-label="Play"></button>
+      <button class="tbtn rec" id="rec" aria-label="Record" hidden><i></i></button>
+      <button class="chip" id="tempo" aria-label="Tempo and loop length">
+        <b id="bpm">100</b><span>BPM</span><i></i><b id="bars">2</b><span id="bars-unit">bars</span>
+      </button>
+      <span class="grow"></span>
+      <output class="pos" id="pos" aria-label="Position">1.1</output>
+      <button class="ibtn toggle" id="metro" aria-label="Metronome" aria-pressed="true"></button>
+    </div>
+
+    <main id="tracks">
+      <ol class="tracklist" id="tracklist"></ol>
+      <button class="add" id="add"></button>
+      <section class="empty" id="empty" hidden>
+        <h1>Catch the idea</h1>
+        <p>Pick what to start with. You can stack up to 8 tracks in one loop.</p>
+        <div class="kinds" id="empty-kinds"></div>
+      </section>
+    </main>
+
+    <section id="editor" hidden></section>
+  </div>
+
+  <div id="countin" hidden></div>
+  <div id="sheets"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="file-audio" accept="audio/*" hidden>
+  <input type="file" id="file-backup" hidden>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
