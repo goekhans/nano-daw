@@ -17,10 +17,15 @@ Then open http://localhost:5173.
 
 ## Use it on a phone
 
-Upload the folder as-is to any static host that serves **HTTPS** (GitHub Pages, Netlify,
-Cloudflare Pages). HTTPS is required for microphone recording and for offline use. Then open the
-address on the phone and choose *Add to Home Screen*: the app installs, works without signal,
-and its saved sessions are protected from the browser's storage clean-up.
+Live at https://goekhans.github.io/nano-daw/, published by GitHub Pages from the `main` branch.
+Every push to `main` republishes within about a minute.
+
+Open the address on the phone and choose *Add to Home Screen*: the app installs, works without
+signal, and its saved sessions are protected from the browser's storage clean-up. An installed
+copy picks up a new version the second time it is opened after a push.
+
+To host it elsewhere, upload the folder as-is to any static host that serves **HTTPS**, which
+microphone recording and offline use both require.
 
 `tools/` and `.claude/` are not needed on the host.
 
